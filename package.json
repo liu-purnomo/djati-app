@@ -1,0 +1,94 @@
+{
+    "name": "djati-desktop-app",
+    "productName": "Djati",
+    "version": "1.0.0",
+    "description": "Aplikasi desktop untuk platform Djati",
+    "main": "./build/main/main.js",
+    "type": "commonjs",
+    "homepage": "https://djati.net",
+    "author": {
+        "name": "Liu Purnomo",
+        "email": "liu@drone.co.id",
+        "url": "https://liupurnomo.com"
+    },
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/liu-purnomo/djati-app.git"
+    },
+    "scripts": {
+        "build": "concurrently \"npm run build:electron\" \"npm run build:renderer\"",
+        "build:electron": "tsc --project tsconfig.electron.json && swc ./src --out-dir build",
+        "build:renderer": "tsc && vite build",
+        "dev": "cross-env NODE_ENV=development concurrently \"npm run dev:renderer\"  \"npm run dev:electron\"",
+        "dev:electron": "nodemon -e ts --ignore src/renderer --watch src --exec \"electron -r tsx/cjs src/main/main.ts\"",
+        "dev:renderer": "vite",
+        "package": "npm run build && electron-builder",
+        "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
+        "preview": "concurrently \"npm run build:electron\"  \"npm run build:renderer\" && electron ."
+    },
+    "build": {
+        "appId": "djati.net",
+        "productName": "Djati",
+        "asar": true,
+        "directories": {
+            "output": "release/${version}"
+        },
+        "files": [
+            "build/"
+        ],
+        "win": {
+            "target": [
+                {
+                    "target": "nsis",
+                    "arch": [
+                        "x64"
+                    ]
+                }
+            ],
+            "artifactName": "${productName}_${version}.${ext}",
+            "icon": "assets/icons/win/icon.ico"
+        },
+        "linux": {
+            "target": [
+                "AppImage"
+            ],
+            "category": "Utility",
+            "icon": "assets/icons/linux/icon.png"
+        },
+        "mac": {
+            "target": [
+                "dmg"
+            ],
+            "icon": "assets/icons/mac/icon.icns"
+        },
+        "nsis": {
+            "oneClick": false,
+            "perMachine": false,
+            "allowToChangeInstallationDirectory": true,
+            "deleteAppDataOnUninstall": false
+        }
+    },
+    "devDependencies": {
+        "@swc/cli": "^0.1.62",
+        "@swc/core": "^1.3.90",
+        "@types/react": "^18.2.15",
+        "@types/react-dom": "^18.2.7",
+        "@typescript-eslint/eslint-plugin": "^6.7.3",
+        "@typescript-eslint/parser": "^6.7.3",
+        "@vitejs/plugin-react-swc": "^3.3.2",
+        "concurrently": "^8.2.1",
+        "cross-env": "^7.0.3",
+        "electron": "^26.2.3",
+        "electron-builder": "^24.6.4",
+        "eslint": "^8.50.0",
+        "eslint-plugin-react": "^7.33.2",
+        "nodemon": "^3.0.1",
+        "react": "^18.2.0",
+        "react-dom": "^18.2.0",
+        "react-router-dom": "^6.21.3",
+        "tsx": "^3.13.0",
+        "typescript": "^5.0.2",
+        "vite": "^4.4.5"
+    }
+}
